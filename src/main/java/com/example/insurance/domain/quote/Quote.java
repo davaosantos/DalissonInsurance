@@ -40,11 +40,18 @@ public class Quote {
     @Column(name = "expires_at", nullable = false)
     private OffsetDateTime expiresAt;
 
+    // Usado pelo JPA/Hibernate
     protected Quote() {
     }
 
-    public Quote(Customer customer, Vehicle vehicle, CoverageType coverageType,
-                 BigDecimal premium, OffsetDateTime expiresAt) {
+    // Usado somente pela Static Factory
+    private Quote(
+            Customer customer,
+            Vehicle vehicle,
+            CoverageType coverageType,
+            BigDecimal premium,
+            OffsetDateTime expiresAt) {
+
         this.id = UUID.randomUUID();
         this.customer = customer;
         this.vehicle = vehicle;
@@ -55,12 +62,76 @@ public class Quote {
         this.expiresAt = expiresAt;
     }
 
-    public UUID getId() { return id; }
-    public Customer getCustomer() { return customer; }
-    public Vehicle getVehicle() { return vehicle; }
-    public CoverageType getCoverageType() { return coverageType; }
-    public BigDecimal getPremium() { return premium; }
-    public QuoteStatus getStatus() { return status; }
-    public OffsetDateTime getCreatedAt() { return createdAt; }
-    public OffsetDateTime getExpiresAt() { return expiresAt; }
+    // Static Factory Method
+    public static Quote create(
+            Customer customer,
+            Vehicle vehicle,
+            CoverageType coverageType,
+            BigDecimal premium,
+            OffsetDateTime expiresAt) {
+
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer is required");
+        }
+
+        if (vehicle == null) {
+            throw new IllegalArgumentException("Vehicle is required");
+        }
+
+        if (coverageType == null) {
+            throw new IllegalArgumentException("Coverage type is required");
+        }
+
+        if (premium == null || premium.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Premium must be greater than zero"
+            );
+        }
+
+        if (expiresAt == null || expiresAt.isBefore(OffsetDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "Quote expiration date must be in the future"
+            );
+        }
+
+        return new Quote(
+                customer,
+                vehicle,
+                coverageType,
+                premium,
+                expiresAt
+        );
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public CoverageType getCoverageType() {
+        return coverageType;
+    }
+
+    public BigDecimal getPremium() {
+        return premium;
+    }
+
+    public QuoteStatus getStatus() {
+        return status;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public OffsetDateTime getExpiresAt() {
+        return expiresAt;
+    }
 }

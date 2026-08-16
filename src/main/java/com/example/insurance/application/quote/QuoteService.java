@@ -48,7 +48,7 @@ public class QuoteService {
                 .setScale(2, RoundingMode.HALF_UP);
 
         return repository.save(
-                new Quote(
+                Quote.create(
                         customer,
                         vehicle,
                         coverageType,
